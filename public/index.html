@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kitna hua? Understand prices in Hindi</title>
+<meta name="description" content="A shopkeeper says unhattar. Is that 59, 69 or 79? Test yourself, practise, or hold up your phone and see the price.">
+<meta name="theme-color" content="#1557c0">
+<meta property="og:title" content="Is unhattar 59, 69 or 79?">
+<meta property="og:description" content="Five prices in Hindi. How many would you pay correctly?">
+<meta property="og:image" content="/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="preload" href="/fonts/kalam-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#test">Kitna hua?</a>
+  <nav aria-label="Main">
+    <a href="#test">Test</a>
+    <a href="#practice">Practice</a>
+    <a href="#shop">At the shop</a>
+    <a href="#say">Say it</a>
+  </nav>
+</header>
+<main>
+  <section class="stall" aria-label="Price tag">
+    <div class="heap" id="heap"></div>
+    <div class="tag" id="tag">
+      <div class="burst" id="burst"></div>
+      <div class="ink" role="status"><span class="amount" id="amount"></span><span class="under-amount" id="under"></span></div>
+    </div>
+  </section>
+  <section class="counter" id="counter"></section>
+</main>
+<section class="chart" id="chart" hidden></section>
+<footer>
+  <p>Saaras listens, Prism finds the price in the sentence, and Sarvam's voices do the talking. Made for the Sarvam Year-End Hackathon.</p>
+</footer>
+<noscript><p class="notice">Kitna hua? needs JavaScript to play the prices.</p></noscript>
+</body>
+</html>
