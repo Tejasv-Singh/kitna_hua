@@ -4,7 +4,7 @@
 
 ![A sabzi thela with a loudspeaker and a price tag that says unhattar, next to a phone that asks how much you pay](docs/stall.png)
 
-<!-- After you deploy, put the live link and the demo video link here. -->
+**Try it: [kitna-hua-omega.vercel.app](https://kitna-hua-omega.vercel.app)**
 
 Hindi has its own word for almost every number up to 99, so you cannot work out 69 from 6 and 9. Many of us who went to English-medium schools never learned them all. Then there are the market words: *paune do sau* is ₹175, not ₹200.
 
@@ -93,7 +93,7 @@ On Windows, write `.venv\Scripts\python` instead of `python`.
 
 1. Run `make_clips.py` and push, so the voices are in the repo.
 2. Import the repo on [Vercel](https://vercel.com/new) and add `SARVAM_API_KEY` as an environment variable.
-3. In `public/index.html`, change `/share.png` to the full address of your site, so the picture shows when people share the link.
+3. In `public/index.html`, change `kitna-hua-omega.vercel.app` to your own address, so the right picture shows when people share the link.
 
 Phones only allow the microphone on `https` pages, so try "At the shop" on the deployed site.
 
