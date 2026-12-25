@@ -53,7 +53,7 @@ BEFORE = _set("था थे थी tha the thi पहले pehle mrp एमआ
 STEMS = _set("दे रख कर बता छोड़ दिखा तौल तोल ले डाल बना निकाल पकड़ा थमा जाने रहने चलने होने लगा "
              "de rakh kar bata chhod dikha taul le daal jaane rehne")
 FILLER = _set("ना न जी बस भैया भाई यार जल्दी अब na ji bas bhaiya bhai yaar jaldi ab")
-GIVE, SO, AND = fold("दो"), fold("सो"), "and"
+GIVE, SO, WITH, AND = fold("दो"), fold("सो"), fold("साथ"), "and"
 RANGES = {(5, 7), (10, 12), (10, 15), (10, 20), (15, 20), (20, 25), (20, 30), (25, 30), (30, 35), (30, 40),
           (40, 50), (50, 60), (60, 70), (70, 80), (80, 90), (5, 10)}
 
@@ -112,7 +112,7 @@ def tokenize(text):
         elif f in UNITS:
             kind, value = "u", UNITS[f]
         else:
-            near = _nearest(f) if len(f) >= 5 else None
+            near = _nearest(f, bool(_DAMAGED.match(unicodedata.normalize("NFC", raw))))
             kind, value = ("n", near) if near is not None else ("w", None)
         out.append(Token(m.group(), m.start(), m.end(), kind, value,
                          not out or bool(re.search(r"[^\s\-–—]", text[at:m.start()]))))
@@ -121,6 +121,8 @@ def tokenize(text):
         f = fold(t.text)
         if t.kind == "n" and f == GIVE and _means_give(out, i) or t.kind == "s" and f == SO and (i == 0 or out[i - 1].kind not in "ndq"):
             t.kind = "w"
+        elif f == WITH and i + 1 < len(out) and out[i + 1].kind == "c" and not (i and fold(out[i - 1].text) in OF):
+            t.kind, t.value = "n", 60                   # साथ रुपये is a misheard साठ रुपये
     return out
 
 
@@ -143,11 +145,15 @@ def _means_give(toks, i):
     return quarter or j == i - 1
 
 
-def _nearest(f):
-    """A number word with one letter wrong, if only one number fits."""
-    if f in _NOT_NUMBERS:
+# In a loud place Saaras can lose the first letter of a word and write one that no Hindi word starts with: ॿारह for बारह.
+_DAMAGED = re.compile("[ॲॿॾॼॻङ]|[ढड]\u093c")
+
+
+def _nearest(f, damaged=False):
+    """A number word with one letter wrong, if only one number fits. The first letter must be right, unless it is damaged."""
+    if f in _NOT_NUMBERS or len(f) < (4 if damaged else 5):
         return None
-    hits = {n for w, n in WORDS.items() if len(w) >= 5 and w[0] == f[0] and _one_apart(w, f)}
+    hits = {n for w, n in WORDS.items() if (damaged and len(w) >= 4 or len(w) >= 5 and w[0] == f[0]) and _one_apart(w, f)}
     return hits.pop() if len(hits) == 1 else None
 
 
@@ -347,6 +353,8 @@ def _score(toks, amounts):
             s += 1.5
         if set(ahead) & CHANGE:
             s -= 6                                      # सौ का छुट्टा नहीं है
+        if ahead and ahead[0] in FROM and set(ahead) & LESS:
+            s += 3                                      # सात सौ से कम नहीं: the lowest price
         already_off = set(ahead) & AFTER_CUT and a is amounts[-1]
         if set(ahead) & LESS and "से" not in ahead and not already_off:
             s -= 5                                      # दस रुपये कम

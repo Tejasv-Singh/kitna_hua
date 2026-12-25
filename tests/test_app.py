@@ -65,10 +65,25 @@ def test_prism_picks_the_price(web):
     assert list(sent["questions"]["price"]["criteria"]) == ["n0", "n1", "none"]
 
 
+TWO_PRICES = {"verbatim": "सत्तर का है, आपके लिए साठ", "transcribe": "70 का है, आपके लिए 60"}
+
+
 def test_unsure_prism_does_not_overrule_the_grammar(web):
-    client, _ = web(verbatim="दो किलो ले लो, उनहत्तर लगेगा", transcribe="2 किलो ले लो, 69 लगेगा", pick="n0", probability=0.4)
+    client, _ = web(**TWO_PRICES, pick="n0", probability=0.4)
     r = hear(client).json()
-    assert (r["price"], r["sure"]) == (69, False)
+    assert (r["price"], r["sure"]) == (60, False)
+
+
+def test_when_prism_and_the_grammar_differ_you_have_to_check(web):
+    client, _ = web(**TWO_PRICES, pick="n0")
+    r = hear(client).json()
+    assert (r["price"], r["sure"], r["alternative"]) == (70, False, 60)
+
+
+def test_weights_and_counts_are_never_offered_as_the_price(web):
+    client, fake = web(verbatim="दो किलो ले लो, उनहत्तर लगेगा", transcribe="2 किलो ले लो, 69 लगेगा")
+    r = hear(client).json()
+    assert (r["price"], r["sure"], r["prism"], len(fake.calls)) == (69, True, False, 2)
 
 
 def test_prism_can_say_there_is_no_price(web):
@@ -77,9 +92,29 @@ def test_prism_can_say_there_is_no_price(web):
 
 
 def test_works_when_prism_is_down(web):
-    client, _ = web(verbatim="दो किलो ले लो, उनहत्तर लगेगा", transcribe="2 किलो ले लो, 69 लगेगा", status={"systemone": 503})
+    client, _ = web(**TWO_PRICES, status={"systemone": 503})
     r = hear(client).json()
-    assert (r["price"], r["sure"]) == (69, False)
+    assert (r["price"], r["sure"]) == (60, False)
+
+
+def test_damaged_words_give_way_to_the_digits(web):
+    client, _ = web(verbatim="भैया रेलवे स्टेशन के ॲलसो चालीस", transcribe="भैया रेलवे स्टेशन के 140")
+    r = hear(client).json()
+    assert (r["price"], r["sure"], r["alternative"]) == (140, False, 40)
+
+
+def test_a_missing_reading_is_asked_for_again(web, monkeypatch):
+    client, fake = web(verbatim="", transcribe="69 रुपये")
+    real = fake.answer
+
+    async def second_time_lucky(request):
+        answer = await real(request)
+        if len(fake.calls) == 2:
+            fake.verbatim = "उनहत्तर रुपये"
+        return answer
+    monkeypatch.setattr(fake, "answer", second_time_lucky)
+    r = hear(client).json()
+    assert (r["price"], r["sure"], len(fake.calls)) == (69, True, 3)
 
 
 def test_price_only_in_the_digit_reading(web):
