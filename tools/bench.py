@@ -167,7 +167,8 @@ def write_readme():
         s = json.loads(path.read_text(encoding="utf-8")).get("summary")
         if not s:
             continue
-        lines.append(f"| {path.stem} | {s['clips']} | {s['right']} | {s['plain']} | {s['sure_right']} | {s['seconds']} s |")
+        name = path.stem.lstrip("0123456789 ").replace(" crowd", ", crowd")     # the number only keeps them in order
+        lines.append(f"| {name} | {s['clips']} | {s['right']} | {s['plain']} | {s['sure_right']} | {s['seconds']} s |")
     text = README.read_text(encoding="utf-8")
     if START in text and END in text:
         head, tail = text.split(START)[0], text.split(END)[1]

@@ -41,16 +41,21 @@ No microphone? Type *"paune do sau"* in the box on the same page.
 
 ## Results
 
-Measured with [`tools/bench.py`](tools/bench.py), which sends recordings through the same code as the app.
+Measured with [`tools/bench.py`](tools/bench.py), which sends recordings through the same code as the app. Every answer is in [`results`](results).
 
 <!-- results start -->
 | What it listened to | Clips | Right price | Plain transcript, last number | Right when the app was sure | Typical wait |
 |---|---|---|---|---|---|
-| Prices | 222 | 221 of 222 (99.5%) | 213 of 222 (95.9%) | 219 of 219 (100%) | 0.9 s |
-| Market sentences | 60 | 59 of 60 (98.3%) | 50 of 60 (83.3%) | 58 of 59 (98.3%) | 0.9 s |
-| Market sentences, crowd just as loud | 60 | 52 of 60 (86.7%) | 49 of 60 (81.7%) | 43 of 44 (97.7%) | 0.9 s |
-| Prices, crowd just as loud | 100 | 78 of 100 (78%) | 74 of 100 (74%) | 67 of 71 (94.4%) | 1.0 s |
+| Prices | 222 | 222 of 222 (100%) | 214 of 222 (96.4%) | 222 of 222 (100%) | 0.9 s |
+| Market sentences | 60 | 60 of 60 (100%) | 50 of 60 (83.3%) | 59 of 59 (100%) | 0.9 s |
+| Prices, crowd half as loud | 100 | 94 of 100 (94%) | 90 of 100 (90%) | 80 of 81 (98.8%) | 1.0 s |
+| Sentences, crowd half as loud | 60 | 59 of 60 (98.3%) | 51 of 60 (85%) | 50 of 50 (100%) | 0.9 s |
+| Sentences, crowd just as loud | 60 | 56 of 60 (93.3%) | 49 of 60 (81.7%) | 45 of 45 (100%) | 1.0 s |
 <!-- results end -->
+
+Across these five tests the app was sure 457 times and wrong once.
+
+The first time the app saw the 60 market sentences, it got 57 right. I fixed those three, so 60 of 60 is no longer a blind test. On its own, Prism got 54 of 57 tricky written sentences right. Prism and the grammar agreed on 54, and all 54 were right. That is why the app is only sure when they agree.
 
 These are machine voices made by Sarvam and heard by Sarvam, so treat them as the best case. The crowd is eight other voices saying prices at the same time. Recordings of real people are the number that matters, and they come next.
 

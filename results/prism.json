@@ -1,0 +1,403 @@
+{
+ "rows": [
+  {
+   "sentence": "दो सौ रुपये में दो किलो",
+   "price": 200.0,
+   "prism": 200,
+   "probability": 0.95,
+   "grammar": 200
+  },
+  {
+   "sentence": "तीन किलो लोगे तो सौ रुपये",
+   "price": 100.0,
+   "prism": 100,
+   "probability": 0.96,
+   "grammar": 100
+  },
+  {
+   "sentence": "पहले साठ का था अब सत्तर का हो गया",
+   "price": 70.0,
+   "prism": 70,
+   "probability": 0.97,
+   "grammar": 70
+  },
+  {
+   "sentence": "सत्तर रुपये किलो है, दो किलो एक सौ चालीस हुआ",
+   "price": 140.0,
+   "prism": 140,
+   "probability": 0.94,
+   "grammar": 140
+  },
+  {
+   "sentence": "एक दर्जन केले साठ रुपये",
+   "price": 60.0,
+   "prism": 60,
+   "probability": 0.96,
+   "grammar": 60
+  },
+  {
+   "sentence": "दो सवारी के बीस रुपये",
+   "price": 20.0,
+   "prism": 20,
+   "probability": 0.96,
+   "grammar": 20
+  },
+  {
+   "sentence": "पाँच सौ का खुल्ला है क्या",
+   "price": null,
+   "prism": null,
+   "probability": 0.55,
+   "grammar": null
+  },
+  {
+   "sentence": "पाँच सौ के खुल्ले नहीं हैं मेरे पास, एक सौ बीस दे दो",
+   "price": 120.0,
+   "prism": 120,
+   "probability": 0.94,
+   "grammar": 120
+  },
+  {
+   "sentence": "दस रुपये छूट के बाद नब्बे",
+   "price": 90.0,
+   "prism": 90,
+   "probability": 0.95,
+   "grammar": 90
+  },
+  {
+   "sentence": "अस्सी में से दस कम कर दो सत्तर",
+   "price": 70.0,
+   "prism": 70,
+   "probability": 0.96,
+   "grammar": 70
+  },
+  {
+   "sentence": "चार सौ पचास से एक रुपया कम नहीं",
+   "price": 450.0,
+   "prism": 450,
+   "probability": 0.97,
+   "grammar": 450
+  },
+  {
+   "sentence": "सवा दो सौ ग्राम",
+   "price": null,
+   "prism": null,
+   "probability": 0.98,
+   "grammar": null
+  },
+  {
+   "sentence": "ढाई सौ ग्राम तीस रुपये",
+   "price": 30.0,
+   "prism": 30,
+   "probability": 0.97,
+   "grammar": 30
+  },
+  {
+   "sentence": "एक पाव धनिया दस का",
+   "price": 10.0,
+   "prism": 10,
+   "probability": 0.96,
+   "grammar": 10
+  },
+  {
+   "sentence": "दो लीटर एक सौ अट्ठाईस",
+   "price": 128.0,
+   "prism": 128,
+   "probability": 0.66,
+   "grammar": 128
+  },
+  {
+   "sentence": "MRP 120 है, 100 में दे दूँगा",
+   "price": 100.0,
+   "prism": 100.0,
+   "probability": 0.97,
+   "grammar": 100.0
+  },
+  {
+   "sentence": "MRP एक सौ बीस, आपको सौ में",
+   "price": 100.0,
+   "prism": 100,
+   "probability": 0.97,
+   "grammar": 100
+  },
+  {
+   "sentence": "बीस का दो",
+   "price": 20.0,
+   "prism": 2,
+   "probability": 0.44,
+   "grammar": 20
+  },
+  {
+   "sentence": "एक मिनट, हाँ उनसठ रुपये",
+   "price": 59.0,
+   "prism": 59,
+   "probability": 0.97,
+   "grammar": 59
+  },
+  {
+   "sentence": "छह बजे आना",
+   "price": null,
+   "prism": null,
+   "probability": 0.98,
+   "grammar": null
+  },
+  {
+   "sentence": "नंबर नोट करो नौ आठ एक शून्य",
+   "price": null,
+   "prism": 9810,
+   "probability": 0.97,
+   "grammar": null
+  },
+  {
+   "sentence": "तीन सौ पैंसठ दिन",
+   "price": null,
+   "prism": null,
+   "probability": 0.97,
+   "grammar": null
+  },
+  {
+   "sentence": "सात सौ से एक पैसा कम नहीं होगा",
+   "price": 700.0,
+   "prism": 700,
+   "probability": 0.96,
+   "grammar": 700
+  },
+  {
+   "sentence": "आठ सौ का माल है, छह सौ में दे रहा हूँ",
+   "price": 600.0,
+   "prism": 600,
+   "probability": 0.97,
+   "grammar": 600
+  },
+  {
+   "sentence": "शेयरिंग में बीस, अकेले डेढ़ सौ",
+   "price": 150.0,
+   "prism": 150.0,
+   "probability": 0.88,
+   "grammar": 150.0
+  },
+  {
+   "sentence": "दो प्लेट समोसे चालीस रुपये",
+   "price": 40.0,
+   "prism": 40,
+   "probability": 0.96,
+   "grammar": 40
+  },
+  {
+   "sentence": "एक चाय पंद्रह, दो समोसे तीस, टोटल पैंतालीस",
+   "price": 45.0,
+   "prism": 45,
+   "probability": 0.96,
+   "grammar": 45
+  },
+  {
+   "sentence": "तीन सौ बयालीस हुए, पचास पैसे छोड़ दो",
+   "price": 342.0,
+   "prism": 342,
+   "probability": 0.86,
+   "grammar": 342
+  },
+  {
+   "sentence": "दवाई एक सौ उनसठ की है, दस परसेंट कम कर दूँगा",
+   "price": 159.0,
+   "prism": 159,
+   "probability": 0.63,
+   "grammar": 159
+  },
+  {
+   "sentence": "सर्विस चार्ज दो सौ, पार्ट का साढ़े चार सौ, कुल साढ़े छह सौ",
+   "price": 650.0,
+   "prism": 650.0,
+   "probability": 0.96,
+   "grammar": 650.0
+  },
+  {
+   "sentence": "दाढ़ी के चालीस और बाल के सत्तर, एक सौ दस हुए",
+   "price": 110.0,
+   "prism": 110,
+   "probability": 0.95,
+   "grammar": 110
+  },
+  {
+   "sentence": "मेहमान के लिए रूम नौ सौ निन्यानवे एक रात का",
+   "price": 999.0,
+   "prism": 999,
+   "probability": 0.96,
+   "grammar": 999
+  },
+  {
+   "sentence": "अंडे सात रुपये का एक",
+   "price": 7.0,
+   "prism": 7,
+   "probability": 0.96,
+   "grammar": 7
+  },
+  {
+   "sentence": "छियासी रुपये भेज दो",
+   "price": 86.0,
+   "prism": 86,
+   "probability": 0.93,
+   "grammar": 86
+  },
+  {
+   "sentence": "दो पैकेट दूध के छप्पन रुपये",
+   "price": 56.0,
+   "prism": 56,
+   "probability": 0.95,
+   "grammar": 56
+  },
+  {
+   "sentence": "पाँच परसेंट जीएसटी अलग से",
+   "price": null,
+   "prism": null,
+   "probability": 0.98,
+   "grammar": null
+  },
+  {
+   "sentence": "ट्रेन छह बजकर दस मिनट पर",
+   "price": null,
+   "prism": null,
+   "probability": 0.94,
+   "grammar": null
+  },
+  {
+   "sentence": "gol gappe bees ke chhe",
+   "price": 20.0,
+   "prism": 20,
+   "probability": 0.46,
+   "grammar": 20
+  },
+  {
+   "sentence": "eighty five का एक",
+   "price": 85.0,
+   "prism": 85,
+   "probability": 0.96,
+   "grammar": 85
+  },
+  {
+   "sentence": "पालक बीस की दो गड्डी",
+   "price": 20.0,
+   "prism": 20,
+   "probability": 0.94,
+   "grammar": 20
+  },
+  {
+   "sentence": "गोभी तीस की एक",
+   "price": 30.0,
+   "prism": 30,
+   "probability": 0.95,
+   "grammar": 30
+  },
+  {
+   "sentence": "ढाई किलो हुआ, एक सौ पच्चीस दे दो",
+   "price": 125.0,
+   "prism": 125,
+   "probability": 0.94,
+   "grammar": 125
+  },
+  {
+   "sentence": "लहसुन सौ ग्राम बीस रुपये",
+   "price": 20.0,
+   "prism": 20,
+   "probability": 0.96,
+   "grammar": 20
+  },
+  {
+   "sentence": "तीन चीज़ें हैं, टोटल एक सौ छियासी",
+   "price": 186.0,
+   "prism": 186,
+   "probability": 0.96,
+   "grammar": 186
+  },
+  {
+   "sentence": "दो समोसे और एक चाय, पैंतीस हुए",
+   "price": 35.0,
+   "prism": 35,
+   "probability": 0.96,
+   "grammar": 35
+  },
+  {
+   "sentence": "कुर्ता छह सौ का था, आपके लिए साढ़े चार सौ",
+   "price": 450.0,
+   "prism": 450.0,
+   "probability": 0.97,
+   "grammar": 450.0
+  },
+  {
+   "sentence": "प्रिंट दस का एक, पाँच हैं तो पचास हुए",
+   "price": 50.0,
+   "prism": 50,
+   "probability": 0.94,
+   "grammar": 50
+  },
+  {
+   "sentence": "चावल बासठ रुपये किलो, पाँच किलो तीन सौ दस",
+   "price": 310.0,
+   "prism": 310,
+   "probability": 0.92,
+   "grammar": 310
+  },
+  {
+   "sentence": "आटा दस किलो चार सौ पच्चीस का",
+   "price": 425.0,
+   "prism": 425,
+   "probability": 0.96,
+   "grammar": 425
+  },
+  {
+   "sentence": "आम अस्सी के डेढ़ किलो ले जाओ",
+   "price": 80.0,
+   "prism": 80,
+   "probability": 0.9,
+   "grammar": 80
+  },
+  {
+   "sentence": "सौ के तीन, ले लो दीदी",
+   "price": 100.0,
+   "prism": 3,
+   "probability": 0.91,
+   "grammar": 100
+  },
+  {
+   "sentence": "पाँच सौ का नोट है, उनासी रुपये काट लो",
+   "price": 79.0,
+   "prism": 79,
+   "probability": 0.91,
+   "grammar": 79
+  },
+  {
+   "sentence": "चार केले पच्चीस के",
+   "price": 25.0,
+   "prism": 25,
+   "probability": 0.82,
+   "grammar": 25
+  },
+  {
+   "sentence": "छह अंडे बयालीस के",
+   "price": 42.0,
+   "prism": 42,
+   "probability": 0.96,
+   "grammar": 42
+  },
+  {
+   "sentence": "एक दर्जन अंडे चौरासी रुपये",
+   "price": 84.0,
+   "prism": 84,
+   "probability": 0.96,
+   "grammar": 84
+  },
+  {
+   "sentence": "पार्किंग के तीस रुपये, दो घंटे के",
+   "price": 30.0,
+   "prism": 30,
+   "probability": 0.96,
+   "grammar": 30
+  },
+  {
+   "sentence": "दीदी नवासी में दे रहा हूँ, बाहर सौ का है",
+   "price": 89.0,
+   "prism": 89,
+   "probability": 0.96,
+   "grammar": 89
+  }
+ ]
+}
