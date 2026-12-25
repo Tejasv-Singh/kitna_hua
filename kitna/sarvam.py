@@ -7,6 +7,7 @@
 import asyncio
 import base64
 import contextlib
+import logging
 import os
 
 import httpx
@@ -15,6 +16,7 @@ from sarvamai.core.api_error import ApiError
 
 from .numbers import indian
 
+log = logging.getLogger("kitna")
 VOICES = "roopa_hi_market,tarun_hi_sales,sanchita_hi_market,aditya_hi_sales"
 NUMBER_VOICE = "ishita_hi_numbers"
 KEYTERMS = ["सवा", "डेढ़", "ढाई", "पौने", "साढ़े", "उनतीस", "उनतालीस", "उनचास", "उनसठ", "उनहत्तर", "उनासी", "नवासी",
@@ -67,8 +69,13 @@ async def hear(audio, language="hi-IN", name="price.wav", kind="audio/wav"):
     if language != "hi-IN":
         async with client() as sarvam:
             return "", await once(sarvam, "transcribe")
+    modes = "verbatim", "transcribe"
     async with client() as sarvam:
-        both = await asyncio.gather(once(sarvam, "verbatim"), once(sarvam, "transcribe"), return_exceptions=True)
+        both = await asyncio.gather(*(once(sarvam, m) for m in modes), return_exceptions=True)
+        for i, other in (0, 1), (1, 0):
+            if both[other] and isinstance(both[other], str) and (not both[i] or getattr(both[i], "kind", "") == "down"):
+                log.warning("The %s transcript was missing (%s). Asking once more.", modes[i], both[i] or "empty")
+                both[i] = (await asyncio.gather(once(sarvam, modes[i]), return_exceptions=True))[0]
     if all(isinstance(r, Exception) for r in both):
         raise both[0]
     return tuple("" if isinstance(r, Exception) else r for r in both)
