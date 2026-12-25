@@ -55,11 +55,14 @@ def test_bench_can_say_the_sentences_first(fake, monkeypatch, tmp_path):
     assert sorted(p.name for p in folder.iterdir()) == ["69_00.mp3", "73.7_01.mp3"] and len(f.calls) == 2
 
 
-def test_bench_sentences(fake):
+def test_bench_sentences(fake, monkeypatch, tmp_path, capsys):
     f = fake(pick="n0")
     rows = asyncio.run(bench.sentences(4))
-    assert len(rows) == len(f.calls) > 30 and all(r["grammar_right"] for r in rows)
-    assert 0 < sum(r["right"] for r in rows) < len(rows)            # always picking the first number is not enough
+    assert len(rows) == len(f.calls) > 50 and all(r["grammar"] == r["price"] for r in rows)
+    assert 0 < sum(r["prism"] == r["price"] for r in rows) < len(rows)      # always picking the first number is not enough
+    monkeypatch.setattr(bench, "RESULTS", tmp_path)
+    bench.report_sentences(rows)
+    assert "When both agree" in capsys.readouterr().out and (tmp_path / "prism.json").exists()
 
 
 def test_crowd_is_as_quiet_as_asked(monkeypatch):
@@ -109,3 +112,29 @@ def test_setup_from_start_to_end(fake, tmp_path, monkeypatch, capsys):
     setup.main()
     assert saved == ["sk_pasted"] and "2 clips are ready" in capsys.readouterr().out
     assert sorted(p.name for p in tmp_path.glob("*.mp3")) == ["n-5.mp3", "s-69-0.mp3"] and len(f.calls) == 3
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
+def test_it_knows_when_they_stop_talking():
+    """Frames of 50 ms. The crowd is given in dB below the average voice, whose loudest syllables have a power of 2.2."""
+    script = """import { ears } from './ears.js'
+const run = (crowd, plan, wobble = 0) => {
+  const ear = ears(), base = crowd == null ? 1e-6 : 10 ** (-crowd / 10)
+  let i = 0
+  for (const [frames, voice] of plan) for (let k = 0; k < frames; k++, i++) {
+    const verdict = ear.hear(voice + base * (1 + wobble * Math.sin(i * 1.7)))
+    if (verdict) return [verdict, i, ear.loud]
+  }
+  return ['still listening', i, ear.loud]
+}
+const talk = [[20, 0], [40, 2.2], [200, 0]], pause = [[2, 0], [20, 2.2], [16, 0], [30, 2.2], [200, 0]]
+console.log(JSON.stringify({
+  quiet: run(null, talk), market: run(6, talk, .5), louder: run(3, talk, .3), even: run(0, talk, .3), thinking: run(12, pause, .3),
+  alone: run(null, [[400, 0]]), crowd_only: run(0, [[400, 0]], .5) }))"""
+    out = subprocess.run(["node", "--input-type=module", "-e", script], cwd=ROOT / "public", capture_output=True, text=True, encoding="utf-8")
+    r = json.loads(out.stdout or "{}")
+    assert r, out.stderr
+    for name, talking_ends, loud in (("quiet", 60, False), ("market", 60, False), ("louder", 60, True), ("thinking", 68, False)):
+        verdict, at, was_loud = r[name]
+        assert verdict == "done" and talking_ends + 20 <= at <= talking_ends + 32 and was_loud == loud, (name, r[name])
+    assert r["alone"][0] == r["crowd_only"][0] == "nobody" and r["even"][0] != "done"

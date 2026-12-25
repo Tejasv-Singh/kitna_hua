@@ -1,4 +1,6 @@
 // Playing clips, and listening through the microphone.
+import { ears, FRAME } from './ears.js'
+
 const player = new Audio()
 let ready = new Set()
 let onStop = () => {}
@@ -50,44 +52,66 @@ function browserVoice(text, slow) {
   })
 }
 
+// A coin on the counter, for a right answer.
+let bell
+export function ting() {
+  try {
+    bell ||= new AudioContext()
+    bell.resume()
+    const now = bell.currentTime
+    for (const [pitch, loud, long] of [[2950, 0.05, 0.5], [4420, 0.03, 0.35], [7080, 0.015, 0.2]]) {
+      const tone = bell.createOscillator(), volume = bell.createGain()
+      tone.frequency.value = pitch
+      volume.gain.setValueAtTime(0, now)
+      volume.gain.linearRampToValueAtTime(loud, now + 0.004)
+      volume.gain.exponentialRampToValueAtTime(0.0001, now + long)
+      tone.connect(volume).connect(bell.destination)
+      tone.start(now)
+      tone.stop(now + long)
+    }
+  } catch { /* it is only a sound */ }
+}
+
 const TAP = `registerProcessor('tap', class extends AudioWorkletProcessor {
   process([input]) { if (input[0]) this.port.postMessage(input[0].slice()); return true }
 })`
 
-const LONGEST = 8, PATIENCE = 5, PAUSE = 1.1       // seconds
-
 // Records until the talking stops. onLevel gets the loudness, 0 to 1. Returns { stop, done }.
-// done resolves with a 16 kHz mono WAV, or null if nobody spoke.
+// The browser's own noise filter is off: it hides the crowd, and then nobody can tell that the place was too loud.
+// done resolves with { wav, loud }: a 16 kHz mono WAV, and whether the place was about as loud as the voice.
+// It resolves with null if nobody spoke.
 export async function listen(onLevel) {
   stop()
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: true, autoGainControl: true, echoCancellation: false } })
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, noiseSuppression: false, autoGainControl: false, echoCancellation: false } })
   const ctx = new AudioContext()
   await ctx.resume()
   await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([TAP], { type: 'text/javascript' })))
   const tap = new AudioWorkletNode(ctx, 'tap', { numberOfOutputs: 0 })
   ctx.createMediaStreamSource(stream).connect(tap)
 
-  const chunks = []
-  let samples = 0, spoken = 0, quiet = 0, floor = 0.02, finish
-  const done = new Promise(r => { finish = r }).then(async () => {
+  const chunks = [], ear = ears(), size = ctx.sampleRate * FRAME
+  let samples = 0, sum = 0, count = 0, finish
+  const done = new Promise(r => { finish = r }).then(async verdict => {
     tap.port.onmessage = null
     stream.getTracks().forEach(t => t.stop())
     const rate = ctx.sampleRate
     await ctx.close()
     onLevel(0)
-    return spoken > 0.15 ? toWav(await resample(chunks, samples, rate)) : null
+    return verdict === 'done' && samples ? { wav: toWav(await resample(chunks, samples, rate)), loud: ear.loud } : null
   })
   tap.port.onmessage = ({ data }) => {
     chunks.push(data)
     samples += data.length
-    const length = data.length / ctx.sampleRate, now = samples / ctx.sampleRate
-    const loud = Math.sqrt(data.reduce((s, x) => s + x * x, 0) / data.length)
-    floor = loud < floor ? floor * 0.95 + loud * 0.05 : Math.min(0.05, floor * 1.0005)
-    if (loud > Math.max(0.01, floor * 2.2)) { spoken += length; quiet = 0 } else quiet += length
-    onLevel(Math.min(1, loud * 7))
-    if (now > LONGEST || (spoken > 0.25 && quiet > PAUSE) || (spoken < 0.15 && now > PATIENCE)) finish()
+    for (const x of data) sum += x * x
+    count += data.length
+    if (count < size) return
+    const power = sum / count
+    sum = count = 0
+    onLevel(Math.min(1, Math.sqrt(power) * 9))
+    const verdict = ear.hear(power)
+    if (verdict) finish(verdict)
   }
-  return { stop: () => { spoken = Math.max(spoken, samples / ctx.sampleRate > 0.4 ? 0.2 : 0); finish() }, done }
+  return { stop: () => finish('done'), done }
 }
 
 async function resample(chunks, samples, rate) {
