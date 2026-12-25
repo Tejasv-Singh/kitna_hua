@@ -15,18 +15,21 @@ echo.
 echo 2. Prices in the app's own voices
 "%PY%" tools\bench.py --name "1 Prices"
 echo.
-echo 3. The same with a crowd as loud as the shopkeeper
-"%PY%" tools\bench.py --noise 0 --limit 100 --name "2 Prices in a loud crowd"
+echo 3. Whole sentences
+"%PY%" tools\bench.py --say tests\market.tsv --name "2 Market sentences"
 echo.
-echo 4. Whole sentences
-"%PY%" tools\bench.py --say tests\market.tsv --name "3 Market sentences"
+echo 4. Prices with a crowd half as loud as the shopkeeper
+"%PY%" tools\bench.py --noise 6 --limit 100 --name "3 Prices, crowd half as loud"
 echo.
-echo 5. Whole sentences with a crowd as loud as the shopkeeper
-"%PY%" tools\bench.py --say tests\market.tsv --noise 0 --name "4 Market sentences in a loud crowd"
+echo 5. Whole sentences with a crowd half as loud
+"%PY%" tools\bench.py --say tests\market.tsv --noise 6 --name "4 Sentences, crowd half as loud"
+echo.
+echo 6. The stress test: a crowd exactly as loud as the shopkeeper
+"%PY%" tools\bench.py --say tests\market.tsv --noise 0 --name "5 Sentences, crowd just as loud"
 if exist "recordings\" (
   echo.
-  echo 6. Your recordings
-  "%PY%" tools\bench.py --folder recordings --name "5 Real people"
+  echo 7. Your recordings
+  "%PY%" tools\bench.py --folder recordings --name "6 Real people"
 )
 echo.
 echo Done. The table is in README.md and every answer is in the results folder.

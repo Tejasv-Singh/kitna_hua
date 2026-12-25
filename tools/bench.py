@@ -4,7 +4,7 @@
     python tools/bench.py --noise 5                  the same with a crowd talking, 5 dB quieter than the shopkeeper
     python tools/bench.py --folder recordings        real people. Start each file name with the price: 69_aman.m4a
     python tools/bench.py --say tests/market.tsv     whole sentences: the app's voices say them first, then it listens
-    python tools/bench.py --sentences                no audio: does Prism find the price in tricky sentences?
+    python tools/bench.py --sentences                no audio: how good is Prism on its own in tricky sentences?
     python tools/bench.py --limit 10                 a cheap first try
 
 Scores go to results/<name>.json, and the summary table goes into README.md.
@@ -152,7 +152,8 @@ async def run(files, args):
 
 def summary(rows):
     n, sure = len(rows), [r for r in rows if r["sure"]]
-    share = lambda k, of: f"{k} of {of} ({100 * k / of:.0f}%)" if of else "none"
+    percent = lambda k, of: f"{100 * k / of:.1f}".removesuffix(".0") + "%"
+    share = lambda k, of: f"{k} of {of} ({percent(k, of)})" if of else "none"
     return {"clips": n, "right": share(sum(r["right"] for r in rows), n),
             "plain": share(sum(r["plain_right"] for r in rows), n),
             "sure_right": share(sum(r["right"] for r in sure), len(sure)),
@@ -174,30 +175,33 @@ def write_readme():
 
 
 async def sentences(at_once):
-    """The sentences in tests/sentences.tsv that have several numbers, with the grammar alone and with Prism."""
-    with open(ROOT / "tests" / "sentences.tsv", encoding="utf-8", newline="") as f:
-        rows = [r for r in csv.DictReader(f, delimiter="\t") if len({a.value for a in read(r["sentence"]).amounts}) > 1]
+    """Prism on its own: written sentences where the price is not the only number, or where there is no price at all."""
+    rows = []
+    for name in ("sentences.tsv", "market.tsv"):
+        with open(ROOT / "tests" / name, encoding="utf-8", newline="") as f:
+            rows += [r for r in csv.DictReader(f, delimiter="\t") if not r.get("from")]
+    rows = [(r["sentence"], float(r["price"]) if r["price"] else None, read(r["sentence"])) for r in rows]
+    rows = [r for r in rows if len({a.value for a in r[2].amounts}) > 1 or r[1] is None and r[2].amounts]
     gate = asyncio.Semaphore(at_once)
 
-    async def one(row):
+    async def one(sentence, price, reading):
         async with gate:
-            r = await patiently(lambda: understand(row["sentence"], row["sentence"], strictly=True))
-        price, best = float(row["price"]) if row["price"] else None, read(row["sentence"]).best
-        return {"sentence": row["sentence"], "price": price, "answer": r["price"], "right": r["price"] == price,
-                "sure": r.get("sure", False), "grammar_right": (best.value if best else None) == price}
-    return await asyncio.gather(*(one(r) for r in rows))
+            place, probability = await patiently(lambda: sarvam.choose(sentence, reading.amounts))
+        prism, grammar = None if place is None else reading.amounts[place].value, reading.best.value if reading.best else None
+        return {"sentence": sentence, "price": price, "prism": prism, "probability": round(probability, 2), "grammar": grammar}
+    return await asyncio.gather(*(one(*r) for r in rows))
 
 
 def report_sentences(rows):
-    n, sure = len(rows), [r for r in rows if r["sure"]]
-    print(f"\n{n} sentences with several numbers\nGrammar alone:                 {sum(r['grammar_right'] for r in rows)} right"
-          f"\nWith Prism:                    {sum(r['right'] for r in rows)} right"
-          f"\nRight when the app was sure:   {sum(r['right'] for r in sure)} of {len(sure)}\n")
+    agree = [r for r in rows if r["prism"] == r["grammar"]]
+    right = lambda key, of: f"{sum(r[key] == r['price'] for r in of)} of {len(of)}"
+    print(f"\nPrism alone:        {right('prism', rows)} right\nThe grammar alone:  {right('grammar', rows)} right"
+          f"\nWhen both agree:    {right('prism', agree)} right\n")
     for r in rows:
-        if not r["right"]:
-            print(f"  wanted {r['price']}, got {r['answer']}{' and was SURE' if r['sure'] else ''}   {r['sentence']}")
+        if r["prism"] != r["price"]:
+            print(f"  wanted {r['price']}, Prism said {r['prism']} ({r['probability']:.0%})   {r['sentence']}")
     RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "sentences.json").write_text(json.dumps({"rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (RESULTS / "prism.json").write_text(json.dumps({"rows": rows}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def main():
@@ -208,7 +212,7 @@ def main():
     ap.add_argument("--folder", help="a folder of recordings whose names start with the price")
     ap.add_argument("--say", metavar="FILE", help="a file of prices and sentences for the app's voices to say first")
     ap.add_argument("--noise", type=float, help="add a crowd this many dB quieter than the speaker (needs mp3 or wav files)")
-    ap.add_argument("--sentences", action="store_true", help="test Prism on written sentences, no audio")
+    ap.add_argument("--sentences", action="store_true", help="test Prism alone on written sentences, no audio")
     ap.add_argument("--limit", type=int, help="only this many clips, spread over the whole set")
     ap.add_argument("--name", help="what to call this run in the table")
     ap.add_argument("--at-once", type=int, default=2)
