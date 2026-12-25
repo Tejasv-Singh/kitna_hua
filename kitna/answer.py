@@ -10,7 +10,7 @@ log = logging.getLogger("kitna")
 SURE = 0.6      # how confident Prism has to be before the app stops asking you to check
 
 # In a loud place the word-for-word transcript can come back damaged, with letters that Hindi does not use.
-DAMAGED = re.compile(r"[ॲॿॾॼॻ৳]|\bङ|[^\W\d_ऀ-ॿA-Za-z]")
+DAMAGED = re.compile(r"[ॲॿॾॼॻ৳]|(?<!\S)(?:ङ|ढ़|ड़)|[^\W\d_ऀ-ॿA-Za-z]")
 
 
 async def understand(spoken, digits, choose=sarvam.choose, strictly=False):

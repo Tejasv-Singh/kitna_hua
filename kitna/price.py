@@ -97,6 +97,9 @@ def tokenize(text):
     text, out, at = _digits(text), [], 0
     for m in _TOKEN.finditer(text):
         raw, f = m.group(), fold(m.group())
+        if raw == "₹" and out and out[-1].kind == "q":
+            at = m.end()                                # पौने ₹400 is 375, so the sign must not come between them
+            continue
         if raw[0].isdigit():
             kind, value = "d", float(raw.replace(",", ""))
         elif raw == "₹" or f in CURRENCY:
@@ -341,6 +344,8 @@ def _score(toks, amounts):
             s += 3.5                                    # पाँच किलो तीन सौ दस: the sum for five kilos
         if before and fold(before.text) in OF and a.first - 1 in ends:
             s -= 4                                      # दस के चार: four for ten
+        if a.value == 0 or a.value == 1.25 and not money:
+            s -= 9                                      # nothing costs ₹0, and सवा alone is half of a word like सवा सौ
         if window & TOTAL:
             s += 3
         if set(ahead) & COMES_TO:
