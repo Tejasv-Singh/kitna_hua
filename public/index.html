@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="manifest" href="/app.webmanifest">
 <link rel="preload" href="/fonts/kalam-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/numbers.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/app.js"></script>
 </head>
@@ -28,14 +29,16 @@
   </nav>
 </header>
 <main>
-  <section class="stall" aria-label="Price tag">
-    <div class="heap" id="heap"></div>
+  <section class="stall" aria-label="The stall">
+    <div class="pole"></div>
+    <div class="cart" id="cart"></div>
     <div class="tag" id="tag">
       <div class="burst" id="burst"></div>
       <div class="ink" role="status"><span class="amount" id="amount"></span><span class="under-amount" id="under"></span></div>
     </div>
+    <button class="horn" id="horn" aria-label="Hear it again"></button>
   </section>
-  <section class="counter" id="counter"></section>
+  <section class="phone" id="phone" aria-label="Your phone"></section>
 </main>
 <section class="chart" id="chart" hidden></section>
 <footer>
